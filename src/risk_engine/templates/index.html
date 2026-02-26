@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Risk Engine Control Deck</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="ambient ambient-three"></div>
+
+  <div class="app-shell">
+    <header class="panel topbar reveal">
+      <div>
+        <p class="eyebrow">Prediction Markets</p>
+        <h1>Risk Engine Control Deck</h1>
+      </div>
+      <div class="topbar-actions">
+        <p id="live-status">Live</p>
+        <button id="refresh-button" class="btn btn-secondary" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <main class="dashboard-grid">
+      <section class="panel hero reveal">
+        <div class="hero-copy">
+          <h2>Portfolio radar with enforcement-grade limits</h2>
+          <p>
+            Central risk layer for sizing, drawdown control, and probability-weighted portfolio simulation.
+          </p>
+        </div>
+        <div class="metric-grid">
+          <article class="metric-card">
+            <p>Bankroll</p>
+            <h3 id="metric-bankroll">$0.00</h3>
+          </article>
+          <article class="metric-card">
+            <p>Open Exposure</p>
+            <h3 id="metric-open-exposure">$0.00</h3>
+          </article>
+          <article class="metric-card">
+            <p>Realized P&amp;L</p>
+            <h3 id="metric-realized">$0.00</h3>
+          </article>
+          <article class="metric-card">
+            <p>Max Drawdown</p>
+            <h3 id="metric-max-dd">0.00%</h3>
+          </article>
+          <article class="metric-card">
+            <p>Positions Loaded</p>
+            <h3 id="metric-position-count">0</h3>
+          </article>
+          <article class="metric-card">
+            <p>Cool-down</p>
+            <h3 id="metric-cooldown">No</h3>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel reveal">
+        <div class="section-head">
+          <h2>Exposure Constellation</h2>
+          <p>Clustered concentration by category, horizon, and correlation.</p>
+        </div>
+        <div class="triple-column">
+          <div>
+            <h3>By Category</h3>
+            <div id="bars-category" class="bar-list"></div>
+          </div>
+          <div>
+            <h3>By Time Horizon</h3>
+            <div id="bars-horizon" class="bar-list"></div>
+          </div>
+          <div>
+            <h3>By Correlation Cluster</h3>
+            <div id="bars-cluster" class="bar-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel reveal">
+        <div class="section-head">
+          <h2>Limits Proximity</h2>
+          <p>How close you are to every hard guardrail.</p>
+        </div>
+        <div id="limits-grid" class="limits-grid"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Used</th>
+                <th>Limit</th>
+                <th>Utilization</th>
+              </tr>
+            </thead>
+            <tbody id="category-utilization"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel reveal">
+        <div class="section-head">
+          <h2>Bet Qualification</h2>
+          <p>Live Kelly + drawdown-adjusted bet sizing recommendation.</p>
+        </div>
+        <form id="check-form" class="form-grid">
+          <label>Model Probability
+            <input id="check-new-bet" type="number" step="0.001" min="0.001" max="0.999" value="0.65" required />
+          </label>
+          <label>Edge
+            <input id="check-edge" type="number" step="0.001" value="0.08" />
+          </label>
+          <label>Decimal Odds (optional)
+            <input id="check-odds" type="number" step="0.01" min="1.01" placeholder="2.10" />
+          </label>
+          <label>Proposed Stake ($)
+            <input id="check-size" type="number" step="0.01" min="0" value="50" required />
+          </label>
+          <label>Category
+            <input id="check-category" type="text" value="politics" required />
+          </label>
+          <label>Time Horizon
+            <input id="check-horizon" type="text" value="weekly" required />
+          </label>
+          <label>Correlation Cluster
+            <input id="check-cluster" type="text" value="us-politics" required />
+          </label>
+          <div class="form-actions">
+            <button class="btn" type="submit">Run Risk Check</button>
+          </div>
+        </form>
+
+        <div id="check-result" class="result-panel empty">No check run yet.</div>
+        <div id="check-kelly" class="mini-stats"></div>
+      </section>
+
+      <section class="panel reveal">
+        <div class="section-head">
+          <h2>Monte Carlo Simulator</h2>
+          <p>10,000-path default scenario engine for expected return and ruin risk.</p>
+        </div>
+        <form id="simulate-form" class="inline-form">
+          <label>Simulation Paths
+            <input id="simulate-sims" type="number" min="100" step="100" value="10000" />
+          </label>
+          <button class="btn" type="submit">Simulate Portfolio</button>
+        </form>
+
+        <div id="simulate-stats" class="mini-stats"></div>
+        <div class="chart-shell">
+          <img id="simulate-histogram" alt="Monte Carlo histogram" hidden />
+        </div>
+      </section>
+
+      <section class="panel reveal">
+        <div class="section-head">
+          <h2>Positions Importer</h2>
+          <p>Paste JSON from poly-tracker or custom exports and load directly into SQLite.</p>
+        </div>
+        <form id="import-form" class="form-grid">
+          <label>Source
+            <select id="import-source">
+              <option value="json">JSON</option>
+              <option value="poly-tracker">poly-tracker</option>
+            </select>
+          </label>
+          <label class="checkbox-label">
+            <input id="import-replace" type="checkbox" />
+            Replace existing positions
+          </label>
+          <label class="full-width">JSON Payload
+            <textarea id="import-payload" rows="10" placeholder='{"positions": [{"market":"..."}]}'></textarea>
+          </label>
+          <div class="form-actions">
+            <button class="btn" type="submit">Import Positions</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel reveal">
+        <div class="section-head">
+          <h2>Risk Configuration</h2>
+          <p>Live-tune bankroll and risk thresholds from the dashboard.</p>
+        </div>
+        <form id="config-form" class="form-grid">
+          <label>Bankroll
+            <input id="cfg-bankroll" type="number" step="1" />
+          </label>
+          <label>Max Bet %
+            <input id="cfg-max-bet" type="number" step="0.001" />
+          </label>
+          <label>Max Category %
+            <input id="cfg-max-category" type="number" step="0.001" />
+          </label>
+          <label>Max Total Open %
+            <input id="cfg-max-open" type="number" step="0.001" />
+          </label>
+          <label>Max Drawdown %
+            <input id="cfg-max-dd" type="number" step="0.001" />
+          </label>
+          <label>Drawdown Reduction %
+            <input id="cfg-dd-reduce" type="number" step="0.001" />
+          </label>
+          <label>Daily Loss Limit %
+            <input id="cfg-daily-loss" type="number" step="0.001" />
+          </label>
+          <label>Cool-down Hours
+            <input id="cfg-cooldown-hours" type="number" min="1" step="1" />
+          </label>
+          <label>Losing Streak Step
+            <input id="cfg-loss-step" type="number" step="0.001" />
+          </label>
+          <label>Winning Streak Step
+            <input id="cfg-win-step" type="number" step="0.001" />
+          </label>
+          <div class="form-actions">
+            <button class="btn" type="submit">Save Configuration</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-stack" class="toast-stack"></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

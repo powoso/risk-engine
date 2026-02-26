@@ -1,0 +1,43 @@
+{
+  "positions": [
+    {
+      "id": "us-election-2026",
+      "market": "Party A wins senate control",
+      "category": "politics",
+      "time_horizon": "mid-term",
+      "correlation_cluster": "us-politics",
+      "stake": 350,
+      "entry_price": 0.54,
+      "current_price": 0.58,
+      "model_probability": 0.61,
+      "status": "open",
+      "opened_at": "2026-02-20T14:00:00"
+    },
+    {
+      "id": "eth-year-end",
+      "market": "ETH above $5k on Dec 31",
+      "category": "crypto",
+      "time_horizon": "year-end",
+      "correlation_cluster": "crypto-beta",
+      "stake": 220,
+      "entry_price": 0.40,
+      "current_price": 0.37,
+      "model_probability": 0.44,
+      "status": "open",
+      "opened_at": "2026-02-22T09:45:00"
+    },
+    {
+      "id": "gdp-print-q4",
+      "market": "US GDP QoQ above 2.5%",
+      "category": "macro",
+      "time_horizon": "quarterly",
+      "correlation_cluster": "macro-data",
+      "stake": 200,
+      "entry_price": 0.47,
+      "status": "settled",
+      "realized_pnl": -85,
+      "opened_at": "2026-01-10T10:00:00",
+      "settled_at": "2026-02-24T12:00:00"
+    }
+  ]
+}
